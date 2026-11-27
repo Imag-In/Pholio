@@ -184,7 +184,7 @@ build_runtime() {
     # runtime by the libraries (Spring, H2, Byte Buddy, JNA), plus JavaFX itself, used from the class path.
     local explicit="java.base,java.desktop,java.logging,java.management,java.naming,java.net.http,java.sql,\
 java.instrument,java.scripting,java.xml,jdk.attach,jdk.unsupported,jdk.zipfs,jdk.crypto.ec,jdk.localedata,\
-jdk.management,javafx.base,javafx.graphics,javafx.controls,javafx.fxml,javafx.swing"
+jdk.management,jdk.httpserver,javafx.base,javafx.graphics,javafx.controls,javafx.fxml,javafx.swing"
     local modules="${explicit}"
     [ -n "${detected}" ] && modules="${detected},${explicit}"
 
