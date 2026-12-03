@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- jpackage's own installer texts in European Portuguese (it ships en, de, ja and zh_CN), Imag-In/pholio-roadmap#453. -->
+<WixLocalization Culture="pt-pt" xmlns="http://schemas.microsoft.com/wix/2006/localization" Codepage="1252">
+  <String Id="MainFeatureTitle">Funcionalidade principal</String>
+  <String Id="DowngradeErrorMessage">Já está instalada uma versão mais recente do [ProductName]. Não é permitido voltar a uma versão anterior. A instalação vai terminar.</String>
+  <String Id="DisallowUpgradeErrorMessage">Já está instalada uma versão anterior do [ProductName]. A atualização está desativada. A instalação vai terminar.</String>
+
+  <String Id="ShortcutPromptDlg_Title">Instalação do [ProductName]</String>
+  <String Id="ShortcutPromptDlgTitle">{\WixUI_Font_Title}Atalhos</String>
+  <String Id="ShortcutPromptDlgBannerBitmap">WixUI_Bmp_Banner</String>
+  <String Id="ShortcutPromptDlgDescription">Escolha os atalhos a criar.</String>
+  <String Id="ShortcutPromptDlgDesktopShortcutControlLabel">Criar um atalho no ambiente de trabalho</String>
+  <String Id="ShortcutPromptDlgStartMenuShortcutControlLabel">Criar um atalho no menu Iniciar</String>
+
+  <String Id="InstallDirNotEmptyDlg_Title">Instalação do [ProductName]</String>
+  <String Id="InstallDirNotEmptyDlgInstallDirExistMessage">A pasta [INSTALLDIR] já existe. Pretende instalar nesta pasta mesmo assim?</String>
+
+  <String Id="ContextMenuCommandLabel">Abrir com o [ProductName]</String>
+
+  <String Id="OsConditionMessage">O [ProductName] [ProductVersion] não funciona nesta versão do Windows</String>
+</WixLocalization>

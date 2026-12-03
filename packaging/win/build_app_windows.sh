@@ -31,7 +31,7 @@ log "Running jpackage (app-image)"
 
 # Imag-In/pholio-roadmap#284. One MSI per language of Pholio, from the same image; the others are then folded into
 # the English one as language transforms (embed-languages.ps1), which Windows applies by the user's language.
-# jpackage ships its texts in en, de, ja and zh, and picks them by its own JVM's language. Ours (fr, es: l10n/) go in
+# jpackage ships its texts in en, de, ja and zh, and picks them by its own JVM's language. Ours (fr, es, it, pt, pt_BR, zh_TW: l10n/) go in
 # under the English file's name: given under their own, jpackage hands them to WiX next to the English one
 # (-cultures:fr-fr;en-us), which WiX 3 refuses (LGHT0100, every string declared twice). The pictures are read from
 # PHOLIO_MSI_RESOURCES (resources/main.wxs).
@@ -43,8 +43,12 @@ LANGUAGES=(
     "fr 1036 en-US Lancer Pholio"
     "de 1031 de-DE Pholio starten"
     "es 1034 en-US Iniciar Pholio"
+    "it 1040 en-US Avvia Pholio"
+    "pt 2070 en-US Iniciar o Pholio"
+    "pt_BR 1046 en-US Iniciar o Pholio"
     "ja 1041 ja-JP Pholio を起動"
     "zh 2052 zh-CN 启动 Pholio"
+    "zh_TW 1028 en-US 啟動 Pholio"
 )
 
 build_msi() {
