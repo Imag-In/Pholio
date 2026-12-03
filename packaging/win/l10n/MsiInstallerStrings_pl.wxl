@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- jpackage's own installer texts in Polish (it ships en, de, ja and zh_CN), Imag-In/pholio-roadmap#457. -->
+<WixLocalization Culture="pl-pl" xmlns="http://schemas.microsoft.com/wix/2006/localization" Codepage="1250">
+  <String Id="MainFeatureTitle">Funkcja główna</String>
+  <String Id="DowngradeErrorMessage">Zainstalowana jest już nowsza wersja [ProductName]. Powrót do starszej wersji jest niemożliwy. Instalator zostanie zamknięty.</String>
+  <String Id="DisallowUpgradeErrorMessage">Zainstalowana jest już starsza wersja [ProductName]. Aktualizacja jest wyłączona. Instalator zostanie zamknięty.</String>
+
+  <String Id="ShortcutPromptDlg_Title">Instalacja [ProductName]</String>
+  <String Id="ShortcutPromptDlgTitle">{\WixUI_Font_Title}Skróty</String>
+  <String Id="ShortcutPromptDlgBannerBitmap">WixUI_Bmp_Banner</String>
+  <String Id="ShortcutPromptDlgDescription">Wybierz skróty do utworzenia.</String>
+  <String Id="ShortcutPromptDlgDesktopShortcutControlLabel">Utwórz skrót na pulpicie</String>
+  <String Id="ShortcutPromptDlgStartMenuShortcutControlLabel">Utwórz skrót w menu Start</String>
+
+  <String Id="InstallDirNotEmptyDlg_Title">Instalacja [ProductName]</String>
+  <String Id="InstallDirNotEmptyDlgInstallDirExistMessage">Folder [INSTALLDIR] już istnieje. Czy mimo to zainstalować w tym folderze?</String>
+
+  <String Id="ContextMenuCommandLabel">Otwórz w [ProductName]</String>
+
+  <String Id="OsConditionMessage">[ProductName] [ProductVersion] nie działa w tej wersji systemu Windows</String>
+</WixLocalization>

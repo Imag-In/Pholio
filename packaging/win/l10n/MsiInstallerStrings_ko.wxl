@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- jpackage's own installer texts in Korean (it ships en, de, ja and zh_CN), Imag-In/pholio-roadmap#456. -->
+<WixLocalization Culture="ko-kr" xmlns="http://schemas.microsoft.com/wix/2006/localization" Codepage="949">
+  <String Id="MainFeatureTitle">주요 기능</String>
+  <String Id="DowngradeErrorMessage">최신 버전의 [ProductName]이(가) 이미 설치되어 있습니다. 이전 버전으로 되돌릴 수 없습니다. 설치를 종료합니다.</String>
+  <String Id="DisallowUpgradeErrorMessage">이전 버전의 [ProductName]이(가) 이미 설치되어 있습니다. 업그레이드가 비활성화되어 있습니다. 설치를 종료합니다.</String>
+
+  <String Id="ShortcutPromptDlg_Title">[ProductName] 설치</String>
+  <String Id="ShortcutPromptDlgTitle">{\WixUI_Font_Title}바로 가기</String>
+  <String Id="ShortcutPromptDlgBannerBitmap">WixUI_Bmp_Banner</String>
+  <String Id="ShortcutPromptDlgDescription">만들 바로 가기를 선택하세요.</String>
+  <String Id="ShortcutPromptDlgDesktopShortcutControlLabel">바탕 화면에 바로 가기 만들기</String>
+  <String Id="ShortcutPromptDlgStartMenuShortcutControlLabel">시작 메뉴에 바로 가기 만들기</String>
+
+  <String Id="InstallDirNotEmptyDlg_Title">[ProductName] 설치</String>
+  <String Id="InstallDirNotEmptyDlgInstallDirExistMessage">[INSTALLDIR] 폴더가 이미 있습니다. 그래도 이 폴더에 설치하시겠습니까?</String>
+
+  <String Id="ContextMenuCommandLabel">[ProductName](으)로 열기</String>
+
+  <String Id="OsConditionMessage">[ProductName] [ProductVersion]은(는) 이 버전의 Windows에서 실행되지 않습니다</String>
+</WixLocalization>
