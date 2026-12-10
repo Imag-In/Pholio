@@ -73,7 +73,12 @@ hdiutil attach -nobrowse -quiet -mountpoint "${DMG_MOUNT}" "${DMG_RW}"
 train_aot_cache "${DMG_MOUNT}/${APP_NAME}.app/Contents/MacOS/${APP_NAME}" "${DMG_MOUNT}/${APP_NAME}.app/Contents/app"
 codesign --force --sign - "${DMG_MOUNT}/${APP_NAME}.app"
 rm -rf "${DMG_MOUNT}/.fseventsd" # written by macOS while the image was mounted writable
-hdiutil detach -quiet "${DMG_MOUNT}"
+# Spotlight or the JVM just ended may still hold the volume for a moment ("Resource busy").
+for attempt in 1 2 3 4 5; do
+    hdiutil detach -quiet "${DMG_MOUNT}" && break
+    [ "${attempt}" -lt 5 ] || hdiutil detach -force -quiet "${DMG_MOUNT}"
+    sleep 3
+done
 rm -f "${DMG}"
 hdiutil convert -quiet "${DMG_RW}" -format UDZO -imagekey zlib-level=9 -o "${DMG}"
 rm -f "${DMG_RW}"

@@ -264,7 +264,7 @@ train_aot_cache() {
     # Returns once the cache is assembled (a child JVM writes it).
     "${JAVA_BIN}/jcmd" "${pid}" AOT.end_recording || true
     pkill -f "${launcher}" || true
-    sleep 2
+    wait "${runner}" 2>/dev/null || true # its files closed before the dmg is detached
     if [ ! -s "${cache}" ]; then
         aot_training_failed "no cache written" "${out}" "${log}"
         return 0
