@@ -243,15 +243,16 @@ common_jpackage_args() {
 train_aot_cache() {
     local launcher="$1" app_dir="$2"; shift 2
     local home="${BUILD_DIR}/aot-home" out="${BUILD_DIR}/aot-training.txt" cache="${app_dir}/pholio.aot"
-    local cfg="${app_dir}/${APP_NAME}.cfg" log pid waited=0
+    local cfg="${app_dir}/${APP_NAME}.cfg" log pid runner waited=0
     home="$(mkdir -p "${home}" && cd "${home}" && pwd)"
     log="${home}/data/logs/pholio.log"
     log "Training the JDK AOT cache"
     JAVA_TOOL_OPTIONS="-XX:AOTCacheOutput=${cache} -Dpholio.home=${home} -Dglass.platform=Headless -Dprism.order=sw \
 -Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort=9 -Dhttp.proxyHost=127.0.0.1 -Dhttp.proxyPort=9" \
         "$@" "${launcher}" >"${out}" 2>&1 &
+    runner=$! # not pgrep: right after the fork the process does not show the launcher's name yet
     until grep -q "Splash screen shown" "${log}" 2>/dev/null; do
-        if [ "${waited}" -ge 600 ] || ! pgrep -f "${launcher}" >/dev/null; then
+        if [ "${waited}" -ge 600 ] || ! kill -0 "${runner}" 2>/dev/null; then
             aot_training_failed "no window after $((waited / 2)) s" "${out}" "${log}"
             return 0
         fi
