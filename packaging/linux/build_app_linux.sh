@@ -22,4 +22,17 @@ log "Running jpackage (deb)"
     --linux-app-category graphics \
     --linux-package-deps fonts-noto-cjk
 
+# The JDK AOT cache, trained on the files as the deb holds them: jpackage copied the image into it, and those copies'
+# dates are the ones dpkg installs and the JDK checks. Unpacked (dates kept), trained, packed again.
+DEB=$(find "${BUILD_DIR}/installer" -maxdepth 1 -name "*.deb" | head -n 1)
+DEB_ROOT="${BUILD_DIR}/aot-deb"
+dpkg-deb -R "${DEB}" "${DEB_ROOT}"
+APP_ROOT=$(dirname "$(dirname "$(find "${DEB_ROOT}" -path "*/bin/${APP_NAME}" -type f | head -n 1)")")
+# AWT wants a display even when JavaFX has none (xvfb, installed by package.yml).
+train_aot_cache "${APP_ROOT}/bin/${APP_NAME}" "${APP_ROOT}/lib/app" xvfb-run -a
+(cd "${DEB_ROOT}" && find . -path ./DEBIAN -prune -o -type f -printf '%P\0' | xargs -0 md5sum > DEBIAN/md5sums)
+sed -i "s/^Installed-Size: .*/Installed-Size: $(du -sk --exclude=DEBIAN "${DEB_ROOT}" | cut -f1)/" "${DEB_ROOT}/DEBIAN/control"
+rm -f "${DEB}"
+fakeroot dpkg-deb --build "${DEB_ROOT}" "${DEB}"
+
 publish_installer "*.deb" "pholio-${APP_VERSION}-linux-amd64.deb"

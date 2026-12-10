@@ -60,6 +60,24 @@ log "Running jpackage (dmg, ${ARCH})"
     --vendor "${APP_VENDOR}" \
     --resource-dir "${PACKAGING_DIR}/mac/resources"
 
+# The JDK AOT cache, trained on the application as the dmg holds it: jpackage copied the image into it, and those
+# copies' dates are the ones the user's copy keeps and the JDK checks. The dmg is opened writable, the cache and the
+# .cfg it changes go into the bundle, which is signed again, then it is compressed back.
+DMG=$(find "${BUILD_DIR}/installer" -maxdepth 1 -name "*.dmg" | head -n 1)
+DMG_RW="${BUILD_DIR}/aot-rw.dmg"
+DMG_MOUNT="$(pwd)/${BUILD_DIR}/aot-mount"
+hdiutil convert -quiet "${DMG}" -format UDRW -o "${DMG_RW}"
+hdiutil resize -quiet -size "$(( $(du -sm "${DMG_RW}" | cut -f1) + 600 ))m" "${DMG_RW}"
+mkdir -p "${DMG_MOUNT}"
+hdiutil attach -nobrowse -quiet -mountpoint "${DMG_MOUNT}" "${DMG_RW}"
+train_aot_cache "${DMG_MOUNT}/${APP_NAME}.app/Contents/MacOS/${APP_NAME}" "${DMG_MOUNT}/${APP_NAME}.app/Contents/app"
+codesign --force --sign - "${DMG_MOUNT}/${APP_NAME}.app"
+rm -rf "${DMG_MOUNT}/.fseventsd" # written by macOS while the image was mounted writable
+hdiutil detach -quiet "${DMG_MOUNT}"
+rm -f "${DMG}"
+hdiutil convert -quiet "${DMG_RW}" -format UDZO -imagekey zlib-level=9 -o "${DMG}"
+rm -f "${DMG_RW}"
+
 # jpackage ignores a failure of the layout script, and the image then opens as a bare folder with no link to
 # Applications: refuse it.
 DMG_CHECK="${BUILD_DIR}/dmg-check"

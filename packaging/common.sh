@@ -229,6 +229,63 @@ common_jpackage_args() {
     )
 }
 
+# JDK AOT cache (Imag-In/pholio-roadmap#216): classes loaded and linked, and method profiles, from one start of the
+# application, read back by every later start. Shipped as $APPDIR/pholio.aot, trained on the files as the dmg or the
+# deb holds them — the JDK refuses the cache once a jar's date differs, and jpackage gives the copies it packs the
+# date of that copy; a user's copy from the dmg, and dpkg, keep them. Not on Windows: an MSI changes them (2 s steps,
+# the build machine's local time).
+#
+# $1 the launcher, $2 its app directory ($APPDIR: the jars and the .cfg), then a command to run the launcher
+# under (xvfb-run on Linux), if any. The desktop application starts without a display on an empty home with the
+# network out of reach; once its window is built the recording is ended (jcmd: the JVM writes the cache only then or
+# on a normal exit), and the launcher's .cfg is given the cache. A failed training warns and ships without it: Pholio
+# starts as before, only slower.
+train_aot_cache() {
+    local launcher="$1" app_dir="$2"; shift 2
+    local home="${BUILD_DIR}/aot-home" out="${BUILD_DIR}/aot-training.txt" cache="${app_dir}/pholio.aot"
+    local cfg="${app_dir}/${APP_NAME}.cfg" log pid waited=0
+    home="$(mkdir -p "${home}" && cd "${home}" && pwd)"
+    log="${home}/data/logs/pholio.log"
+    log "Training the JDK AOT cache"
+    JAVA_TOOL_OPTIONS="-XX:AOTCacheOutput=${cache} -Dpholio.home=${home} -Dglass.platform=Headless -Dprism.order=sw \
+-Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort=9 -Dhttp.proxyHost=127.0.0.1 -Dhttp.proxyPort=9" \
+        "$@" "${launcher}" >"${out}" 2>&1 &
+    until grep -q "Splash screen shown" "${log}" 2>/dev/null; do
+        if [ "${waited}" -ge 600 ] || ! pgrep -f "${launcher}" >/dev/null; then
+            aot_training_failed "no window after $((waited / 2)) s" "${out}" "${log}"
+            return 0
+        fi
+        sleep 0.5
+        waited=$((waited + 1))
+    done
+    sleep 5 # the first screen after the window
+    pid=$(pgrep -n -f "${launcher}")
+    # Returns once the cache is assembled (a child JVM writes it).
+    "${JAVA_BIN}/jcmd" "${pid}" AOT.end_recording || true
+    pkill -f "${launcher}" || true
+    sleep 2
+    if [ ! -s "${cache}" ]; then
+        aot_training_failed "no cache written" "${out}" "${log}"
+        return 0
+    fi
+    # Its options go with the launcher's others ([JavaOptions], not the [ArgOptions] after it). Without a display
+    # of its own the JVM would otherwise print why it skipped a cache that no longer matches.
+    awk -v opts='java-options=-XX:AOTCache=$APPDIR/pholio.aot\njava-options=-Xlog:aot=off\njava-options=-Xlog:cds=off' '
+        { lines[NR] = $0 } /^java-options=/ { last = NR }
+        END { for (i = 1; i <= NR; i++) { print lines[i]; if (i == last) print opts } }' "${cfg}" > "${cfg}.new"
+    mv "${cfg}.new" "${cfg}"
+    rm -rf "${home}"
+    log "JDK AOT cache: $(du -h "${cache}" | cut -f1)"
+}
+
+# $1 why, $2 and $3 the outputs to show; uses train_aot_cache's launcher and cache.
+aot_training_failed() {
+    echo "::warning::JDK AOT cache not trained ($1): Pholio ships without it"
+    tail -n 20 "$2" "$3" 2>/dev/null || true
+    pkill -f "${launcher}" || true
+    rm -f "${cache}"
+}
+
 # Moves the one installer jpackage produced (matching $1) to OUT_DIR as $2, with its .sha256 next to it.
 publish_installer() {
     local pattern="$1" target="$2" produced

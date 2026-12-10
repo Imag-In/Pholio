@@ -84,6 +84,11 @@ jobs:
           java-version: '27'
           java-package: jdk+fx
 
+      # The JDK AOT cache is trained by starting the application (packaging/common.sh): AWT wants a display.
+      - name: Install xvfb (Linux)
+        if: ${{ matrix.label == 'linux-x64' }}
+        run: sudo apt-get update -q && sudo apt-get install -y -q xvfb
+
       - name: Download the release jar
         run: |
           gh release download "v${{ steps.version.outputs.version }}" \
