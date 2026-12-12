@@ -15,6 +15,10 @@ strip_sqlite_natives Windows/x86_64
 keep_bytedeco_natives windows-x86_64
 drop_main_jar_natives linux-x64 macos-arm64 macos-x64
 build_runtime
+# JDK AOT cache (Imag-In/pholio-roadmap#216): an MSI cannot ship one (see train_aot_cache), Pholio trains it at its
+# first start of a version (AotCacheTraining) where AppDirectories puts its cache. The launcher expands the variable;
+# missing or stale, the JVM starts without it, silent.
+JAVA_OPTIONS+=('-XX:AOTCache=$LOCALAPPDATA/Pholio/cache/pholio.aot' "-Xlog:aot=off" "-Xlog:cds=off")
 common_jpackage_args "${MSI_VERSION}"
 
 # Imag-In/pholio-roadmap#280. The program goes to %LOCALAPPDATA%\Pholio App, never to %LOCALAPPDATA%\Pholio
