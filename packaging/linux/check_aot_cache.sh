@@ -10,7 +10,12 @@ classes="${work}/classes.txt"
 log="${work}/data/logs/pholio.log"
 launcher=/opt/pholio/bin/Pholio
 
-sudo apt-get install -y -q "${deb}" >/dev/null || { echo "::warning::AOT cache check: the deb did not install"; exit 0; }
+# A failed configure step (its menu entry, say) leaves the files unpacked: enough to start Pholio from them.
+if ! sudo apt-get install -y -q "${deb}" >"${work}/install.txt" 2>&1; then
+    echo "::warning::AOT cache check: the deb's install reported an error"
+    tail -n 15 "${work}/install.txt"
+fi
+[ -x "${launcher}" ] || { echo "::warning::AOT cache check: the deb did not install"; exit 0; }
 JAVA_TOOL_OPTIONS="-Dpholio.home=${work} -Dglass.platform=Headless -Dprism.order=sw -Xlog:class+load:file=${classes} \
 -Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort=9 -Dhttp.proxyHost=127.0.0.1 -Dhttp.proxyPort=9" \
     xvfb-run -a "${launcher}" >"${work}/out.txt" 2>&1 &
