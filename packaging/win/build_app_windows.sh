@@ -10,6 +10,7 @@ IFS=. read -r YEAR MONTH BUILD <<<"${APP_VERSION}"
 MSI_VERSION="$((YEAR - 2000)).${MONTH}.${BUILD}"
 
 prepare_input
+fetch_exiftool windows
 strip_onnxruntime_natives win-x64
 strip_sqlite_natives Windows/x86_64
 keep_bytedeco_natives windows-x86_64

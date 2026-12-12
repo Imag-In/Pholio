@@ -60,6 +60,17 @@ fi
 
 log() { printf '\n[packaging] %s\n' "$*"; }
 
+# ExifTool, which writes the metadata into the files (Imag-In/pholio-roadmap#459, #2). Its version and the SHA-256 of
+# its two packages are pinned here: the ones exiftool.org publishes in https://exiftool.org/checksums.txt. To move to
+# another version, change the three values together. Downloaded from SourceForge: exiftool.org keeps only the latest
+# version, so a pinned one would vanish there at the next release.
+EXIFTOOL_VERSION="13.68"
+EXIFTOOL_UNIX_SHA256="5924f8d1c12f1ac2327eaa0fc59516506d3ae14fdaf5e691b025a0946c2453ef"    # Image-ExifTool-<version>.tar.gz
+EXIFTOOL_WINDOWS_SHA256="5a8826d52ecbf52147ad97326b00b35e00168b83fa068931f11be3984295b7bf" # exiftool-<version>_64.zip
+EXIFTOOL_DIR="exiftool"
+# Where Pholio finds it (ExifToolInstallation): the launcher expands $APPDIR, the folder holding the input's files.
+JAVA_OPTIONS+=('-Dpholio.exiftool.dir=$APPDIR/exiftool')
+
 prepare_input() {
     log "Preparing jpackage input from ${APP_DIR}"
     rm -rf "${BUILD_DIR}"
@@ -70,6 +81,50 @@ prepare_input() {
     # only). The runtime below carries the right JavaFX for this OS as modules, which win over the class
     # path anyway — so these jars are dead weight at best. ikonli-javafx and the like are not OpenJFX and stay.
     find "${INPUT_DIR}/lib" -maxdepth 1 -name 'javafx-*.jar' -print -delete
+}
+
+# Puts ExifTool in ${INPUT_DIR}/exiftool, which jpackage copies into the application's folder ($APPDIR/exiftool).
+# $1: unix (the Perl script and its lib/, run by the system's Perl: macOS, Linux) or windows (exiftool.exe with its
+# own Perl, in exiftool_files/). A package whose SHA-256 is not the pinned one stops the build.
+fetch_exiftool() {
+    local flavour="$1" archive expected url work target="${INPUT_DIR}/${EXIFTOOL_DIR}" actual
+    case "${flavour}" in
+        unix)    archive="Image-ExifTool-${EXIFTOOL_VERSION}.tar.gz"; expected="${EXIFTOOL_UNIX_SHA256}" ;;
+        windows) archive="exiftool-${EXIFTOOL_VERSION}_64.zip";       expected="${EXIFTOOL_WINDOWS_SHA256}" ;;
+        *)       echo "fetch_exiftool: unix or windows, not ${flavour}" >&2; exit 1 ;;
+    esac
+    url="https://sourceforge.net/projects/exiftool/files/${archive}/download"
+    work="$(pwd)/${BUILD_DIR}/exiftool-download"
+    rm -rf "${work}" "${target}" && mkdir -p "${work}" "${target}"
+    log "Downloading ExifTool ${EXIFTOOL_VERSION} (${archive})"
+    curl --fail --silent --show-error --location --retry 3 --output "${work}/${archive}" "${url}"
+    if command -v sha256sum >/dev/null 2>&1; then
+        actual=$(sha256sum "${work}/${archive}" | cut -d' ' -f1)
+    else
+        actual=$(shasum -a 256 "${work}/${archive}" | cut -d' ' -f1)
+    fi
+    if [ "${actual}" != "${expected}" ]; then
+        echo "ExifTool ${archive}: SHA-256 ${actual}, expected ${expected}" >&2
+        exit 1
+    fi
+    if [ "${flavour}" = unix ]; then
+        tar -xzf "${work}/${archive}" -C "${work}"
+        local unpacked="${work}/Image-ExifTool-${EXIFTOOL_VERSION}"
+        # The script, its modules and its licence (in README): not the tests, the HTML documentation nor the build files.
+        cp "${unpacked}/exiftool" "${unpacked}/README" "${target}/"
+        cp -R "${unpacked}/lib" "${target}/lib"
+        chmod 755 "${target}/exiftool"
+    else
+        # The JDK's jar tool reads a zip: Git Bash has no unzip of its own everywhere.
+        (cd "${work}" && "${JAVA_BIN}/jar" xf "${archive}")
+        local unpacked="${work}/exiftool-${EXIFTOOL_VERSION}_64"
+        # "(-k)" in its name would make it wait for a key once done: renamed, it runs as a command.
+        cp "${unpacked}/exiftool(-k).exe" "${target}/exiftool.exe"
+        cp -R "${unpacked}/exiftool_files" "${target}/exiftool_files"
+        [ -f "${unpacked}/README.txt" ] && cp "${unpacked}/README.txt" "${target}/"
+    fi
+    rm -rf "${work}"
+    log "ExifTool ${EXIFTOOL_VERSION} in ${target}: $(du -sh "${target}" | cut -f1)"
 }
 
 # Rebuilds in place the jar of lib/ named $1-*.jar, keeping under its directory $2 only the native libraries of

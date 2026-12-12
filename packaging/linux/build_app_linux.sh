@@ -4,6 +4,7 @@ set -euo pipefail
 source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/../common.sh"
 
 prepare_input
+fetch_exiftool unix
 strip_onnxruntime_natives linux-x64
 strip_sqlite_natives Linux/x86_64
 keep_bytedeco_natives linux-x86_64
@@ -13,6 +14,7 @@ common_jpackage_args "${APP_VERSION}"
 
 log "Running jpackage (deb)"
 # fonts-noto-cjk: JavaFX bundles no Chinese or Japanese font and a Linux desktop may have none (Imag-In/pholio-roadmap#235).
+# perl: runs the ExifTool the deb carries (Imag-In/pholio-roadmap#459).
 "${JAVA_BIN}/jpackage" "${JPACKAGE_ARGS[@]}" \
     --type deb \
     --icon "${PACKAGING_DIR}/linux/pholio.png" \
@@ -20,7 +22,7 @@ log "Running jpackage (deb)"
     --linux-shortcut \
     --linux-menu-group "Graphics" \
     --linux-app-category graphics \
-    --linux-package-deps fonts-noto-cjk
+    --linux-package-deps fonts-noto-cjk,perl
 
 # The JDK AOT cache, trained on the files as the deb holds them: jpackage copied the image into it, and those copies'
 # dates are the ones dpkg installs and the JDK checks. Unpacked (dates kept), trained, packed again.

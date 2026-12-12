@@ -10,6 +10,7 @@ case "$(uname -m)" in
 esac
 
 prepare_input
+fetch_exiftool unix
 strip_onnxruntime_natives "${ORT_NATIVE}"
 strip_sqlite_natives "${SQLITE_NATIVE}"
 keep_bytedeco_natives "${BYTEDECO_NATIVE}"
