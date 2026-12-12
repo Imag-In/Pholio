@@ -48,7 +48,9 @@ jobs:
       matrix:
         include:
           - label: linux-x64
-            runner: ubuntu-latest
+            # Not ubuntu-latest: jpackage writes the deb's Depends from the build machine's libraries, and a newer
+            # Ubuntu's (libglycin-2-0, say) would make the deb refuse to install on the LTS most users run.
+            runner: ubuntu-24.04
             script: packaging/linux/build_app_linux.sh
           - label: windows-x64
             runner: windows-2022        # ships the WiX Toolset jpackage needs for .msi
