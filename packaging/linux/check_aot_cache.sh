@@ -10,6 +10,8 @@ classes="${work}/classes.txt"
 log="${work}/data/logs/pholio.log"
 launcher=/opt/pholio/bin/Pholio
 
+# A runner has no menu folder, which a desktop always has: without one the deb's menu entry fails to install.
+sudo mkdir -p /usr/share/applications /usr/share/desktop-directories
 # A failed configure step (its menu entry, say) leaves the files unpacked: enough to start Pholio from them.
 if ! sudo apt-get install -y -q "${deb}" >"${work}/install.txt" 2>&1; then
     echo "::warning::AOT cache check: the deb's install reported an error"
