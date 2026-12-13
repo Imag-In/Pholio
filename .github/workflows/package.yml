@@ -133,9 +133,16 @@ jobs:
             case "${installer}" in *.sha256) continue ;; esac
             cp "${installer}" "${installer/-${version}/}"
           done
-          gh release upload "v${version}" dist/* \
-            --repo "${GITHUB_REPOSITORY}" \
-            --clobber
+          # A runner's network drops now and then (v2026.12.8, macos-x64): --clobber makes a retry safe.
+          for attempt in 1 2 3 4; do
+            gh release upload "v${version}" dist/* \
+              --repo "${GITHUB_REPOSITORY}" \
+              --clobber && exit 0
+            [ "${attempt}" -lt 4 ] || break
+            echo "::warning::upload failed (attempt ${attempt}/4), retrying in $((attempt * 30)) s"
+            sleep $((attempt * 30))
+          done
+          exit 1
 
   # Only once every OS job succeeded: a failure leaves the jar in place for a rerun.
   remove-jar:
