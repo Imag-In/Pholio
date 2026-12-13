@@ -93,10 +93,17 @@ jobs:
 
       - name: Download the release jar
         run: |
-          gh release download "v${{ steps.version.outputs.version }}" \
-            --repo "${GITHUB_REPOSITORY}" \
-            --pattern "pholio-${{ steps.version.outputs.version }}.jar" \
-            --clobber
+          # Same as the upload: a runner's network drops now and then, --clobber makes a retry safe.
+          for attempt in 1 2 3 4; do
+            gh release download "v${{ steps.version.outputs.version }}" \
+              --repo "${GITHUB_REPOSITORY}" \
+              --pattern "pholio-${{ steps.version.outputs.version }}.jar" \
+              --clobber && exit 0
+            [ "${attempt}" -lt 4 ] || break
+            echo "::warning::download failed (attempt ${attempt}/4), retrying in $((attempt * 30)) s"
+            sleep $((attempt * 30))
+          done
+          exit 1
 
       - name: Extract the jar
         run: java -Djarmode=tools -jar "pholio-${{ steps.version.outputs.version }}.jar" extract
