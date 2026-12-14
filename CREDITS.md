@@ -12,7 +12,7 @@ Libraries shipped inside Pholio, with their license.
 - **[AtlantaFX Themes](https://github.com/dlsc-software-consulting-gmbh/themes)**, **[GemsFX](https://github.com/dlsc-software-consulting-gmbh/GemsFX)** and **[PickerFX](https://github.com/dlsc-software-consulting-gmbh/PickerFX)** by DLSC — Apache License 2.0
 - **[ControlsFX](https://controlsfx.github.io)** — BSD 3-Clause
 - **[ValidatorFX](https://github.com/effad/ValidatorFX)** — BSD 3-Clause
-- **[Ikonli](https://github.com/kordamp/ikonli)**, with the Material Design icon packs — Apache License 2.0
+- **[Ikonli](https://github.com/kordamp/ikonli)**, with the Material Design and Jam icon packs — Apache License 2.0 (Jam icons: MIT)
 - **[DevToolsFX](https://github.com/mkpaz/devtoolsfx)** — MIT
 - **[Spring AI](https://github.com/spring-projects/spring-ai)**, which serves Pholio's MCP server — Apache License 2.0
 - **[MCP Java SDK](https://github.com/modelcontextprotocol/java-sdk)** — MIT
