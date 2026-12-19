@@ -46,6 +46,11 @@ mv "${LAUNCHER}.patched" "${LAUNCHER}"
 plutil -replace NSMicrophoneUsageDescription \
     -string "Pholio listens only while you dictate a prompt to its chat. What you say is turned into text on this computer and never sent." \
     "${APP_BUNDLE}/Contents/Info.plist"
+# Sending photos to Apple Photos (Imag-In/pholio-roadmap#83) drives the Photos application through AppleScript: macOS
+# asks the user first, and shows this reason.
+plutil -replace NSAppleEventsUsageDescription \
+    -string "Pholio drives Photos only to add the photos you send to it, into the album you choose." \
+    "${APP_BUNDLE}/Contents/Info.plist"
 # vtool invalidates the launcher's signature, and an arm64 executable without a valid one is killed on launch.
 codesign --force --sign - "${APP_BUNDLE}"
 
