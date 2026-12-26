@@ -30,6 +30,11 @@ DEB=$(find "${BUILD_DIR}/installer" -maxdepth 1 -name "*.deb" | head -n 1)
 DEB_ROOT="${BUILD_DIR}/aot-deb"
 dpkg-deb -R "${DEB}" "${DEB_ROOT}"
 APP_ROOT=$(dirname "$(dirname "$(find "${DEB_ROOT}" -path "*/bin/${APP_NAME}" -type f | head -n 1)")")
+# Imag-In/pholio-roadmap#630: Pholio among the applications of "Open With" for folders and photos, never their default
+# one (no mimeapps.list); %f hands the path to the launcher as its only argument (LaunchOptions.openedPath).
+DESKTOP_FILE=$(find "${DEB_ROOT}" -name "*.desktop" -type f | head -n 1)
+sed -i -E '/^Exec=/{s/ %[fFuU]$//; s/$/ %f/}' "${DESKTOP_FILE}"
+grep -q '^MimeType=' "${DESKTOP_FILE}" || echo 'MimeType=inode/directory;image/jpeg;image/png;image/gif;image/bmp;image/webp;image/avif;image/heic;image/heif;image/tiff;image/x-adobe-dng;image/x-canon-cr2;image/x-canon-cr3;image/x-nikon-nef;image/x-sony-arw;image/x-fuji-raf;image/x-olympus-orf;image/x-panasonic-rw2;' >> "${DESKTOP_FILE}"
 # AWT wants a display even when JavaFX has none (xvfb, installed by package.yml).
 train_aot_cache "${APP_ROOT}/bin/${APP_NAME}" "${APP_ROOT}/lib/app" xvfb-run -a
 (cd "${DEB_ROOT}" && find . -path ./DEBIAN -prune -o -type f -printf '%P\0' | xargs -0 md5sum > DEBIAN/md5sums)

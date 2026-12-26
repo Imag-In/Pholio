@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   jpackage's own main.wxs (JDK 27, src/jdk.jpackage/windows/.../resources/main.wxs), used through its
-  resource-dir option, with one addition marked "Pholio" below. Compare it with the template of the JDK the
+  resource-dir option, with the additions marked "Pholio" below. Compare it with the template of the JDK the
   packaging job uses after a JDK upgrade: jpackage takes this file as it is.
 
   Up to 2026.11.4 the program was installed in %LOCALAPPDATA%\Pholio, the folder holding Pholio's data, and
@@ -28,6 +28,10 @@
   <!-- Pholio: the text of the last page's check box, set per language by build_app_windows.sh in overrides.wxi. -->
   <?ifndef PholioLaunchText ?>
     <?define PholioLaunchText="Launch Pholio" ?>
+  <?endif?>
+  <!-- Pholio: the folders' right-click entry (Imag-In/pholio-roadmap#630), set per language the same way. -->
+  <?ifndef PholioOpenFolderText ?>
+    <?define PholioOpenFolderText="Open in Pholio" ?>
   <?endif?>
 
   <?ifdef JpAllowUpgrades ?>
@@ -93,11 +97,64 @@
     <!-- Standard required root -->
     <Directory Id="TARGETDIR" Name="SourceDir"/>
 
+    <!-- Pholio (Imag-In/pholio-roadmap#630): "Open in Pholio" on a folder's right click, and Pholio among the
+         applications of "Open with" for photos — never their default one: no ProgID takes an extension. The launcher
+         gets the path as its only argument (LaunchOptions.openedPath). HKCU: the installation is per user. -->
+    <DirectoryRef Id="INSTALLDIR">
+      <Component Id="PholioOpenWith" Guid="*">
+        <RegistryKey Root="HKCU" Key="Software\Classes\Directory\shell\Pholio">
+          <RegistryValue Type="string" Value="$(var.PholioOpenFolderText)"/>
+          <RegistryValue Name="Icon" Type="string" Value="[INSTALLDIR]$(var.JpAppName).exe"/>
+          <RegistryKey Key="command">
+            <RegistryValue Type="string" Value="&quot;[INSTALLDIR]$(var.JpAppName).exe&quot; &quot;%1&quot;" KeyPath="yes"/>
+          </RegistryKey>
+        </RegistryKey>
+        <RegistryKey Root="HKCU" Key="Software\Classes\Applications\$(var.JpAppName).exe">
+          <RegistryValue Name="FriendlyAppName" Type="string" Value="$(var.JpAppName)"/>
+          <RegistryKey Key="shell\open\command">
+            <RegistryValue Type="string" Value="&quot;[INSTALLDIR]$(var.JpAppName).exe&quot; &quot;%1&quot;"/>
+          </RegistryKey>
+          <RegistryKey Key="SupportedTypes">
+          <RegistryValue Name=".jpg" Type="string" Value=""/>
+          <RegistryValue Name=".jpeg" Type="string" Value=""/>
+          <RegistryValue Name=".jpe" Type="string" Value=""/>
+          <RegistryValue Name=".png" Type="string" Value=""/>
+          <RegistryValue Name=".gif" Type="string" Value=""/>
+          <RegistryValue Name=".bmp" Type="string" Value=""/>
+          <RegistryValue Name=".webp" Type="string" Value=""/>
+          <RegistryValue Name=".avif" Type="string" Value=""/>
+          <RegistryValue Name=".heic" Type="string" Value=""/>
+          <RegistryValue Name=".heif" Type="string" Value=""/>
+          <RegistryValue Name=".tif" Type="string" Value=""/>
+          <RegistryValue Name=".tiff" Type="string" Value=""/>
+          <RegistryValue Name=".dng" Type="string" Value=""/>
+          <RegistryValue Name=".cr2" Type="string" Value=""/>
+          <RegistryValue Name=".cr3" Type="string" Value=""/>
+          <RegistryValue Name=".crw" Type="string" Value=""/>
+          <RegistryValue Name=".nef" Type="string" Value=""/>
+          <RegistryValue Name=".nrw" Type="string" Value=""/>
+          <RegistryValue Name=".arw" Type="string" Value=""/>
+          <RegistryValue Name=".srf" Type="string" Value=""/>
+          <RegistryValue Name=".sr2" Type="string" Value=""/>
+          <RegistryValue Name=".raf" Type="string" Value=""/>
+          <RegistryValue Name=".orf" Type="string" Value=""/>
+          <RegistryValue Name=".rw2" Type="string" Value=""/>
+          <RegistryValue Name=".pef" Type="string" Value=""/>
+          <RegistryValue Name=".srw" Type="string" Value=""/>
+          <RegistryValue Name=".x3f" Type="string" Value=""/>
+          <RegistryValue Name=".3fr" Type="string" Value=""/>
+          <RegistryValue Name=".iiq" Type="string" Value=""/>
+          </RegistryKey>
+        </RegistryKey>
+      </Component>
+    </DirectoryRef>
+
     <Feature Id="DefaultFeature" Title="!(loc.MainFeatureTitle)" Level="1">
       <ComponentGroupRef Id="Shortcuts"/>
       <ComponentGroupRef Id="Files"/>
       <ComponentGroupRef Id="FileAssociations"/>
       <ComponentGroupRef Id="FragmentOsCondition"/>
+      <ComponentRef Id="PholioOpenWith"/>
     </Feature>
 
     <CustomAction Id="JpSetARPINSTALLLOCATION" Property="ARPINSTALLLOCATION" Value="[INSTALLDIR]" />

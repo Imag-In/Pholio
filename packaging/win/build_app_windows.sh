@@ -43,28 +43,28 @@ log "Running jpackage (app-image)"
 export PHOLIO_MSI_RESOURCES
 PHOLIO_MSI_RESOURCES="$(cygpath -w "${PACKAGING_DIR}/win/resources")"
 LANGUAGES=(
-    # language  LCID  jpackage's JVM locale  the last page's check box
-    "en 1033 en-US Launch Pholio"
-    "fr 1036 en-US Lancer Pholio"
-    "de 1031 de-DE Pholio starten"
-    "es 1034 en-US Iniciar Pholio"
-    "it 1040 en-US Avvia Pholio"
-    "pt 2070 en-US Iniciar o Pholio"
-    "pt_BR 1046 en-US Iniciar o Pholio"
-    "ja 1041 ja-JP Pholio を起動"
-    "zh 2052 zh-CN 启动 Pholio"
-    "zh_TW 1028 en-US 啟動 Pholio"
-    "ko 1042 en-US Pholio 실행"
-    "pl 1045 en-US Uruchom Pholio"
+    # language  LCID  jpackage's JVM locale  the last page's check box|the folders' right-click entry (Imag-In/pholio-roadmap#630)
+    "en 1033 en-US Launch Pholio|Open in Pholio"
+    "fr 1036 en-US Lancer Pholio|Ouvrir dans Pholio"
+    "de 1031 de-DE Pholio starten|In Pholio öffnen"
+    "es 1034 en-US Iniciar Pholio|Abrir en Pholio"
+    "it 1040 en-US Avvia Pholio|Apri in Pholio"
+    "pt 2070 en-US Iniciar o Pholio|Abrir no Pholio"
+    "pt_BR 1046 en-US Iniciar o Pholio|Abrir no Pholio"
+    "ja 1041 ja-JP Pholio を起動|Pholio で開く"
+    "zh 2052 zh-CN 启动 Pholio|在 Pholio 中打开"
+    "zh_TW 1028 en-US 啟動 Pholio|在 Pholio 中開啟"
+    "ko 1042 en-US Pholio 실행|Pholio에서 열기"
+    "pl 1045 en-US Uruchom Pholio|Otwórz w Pholio"
 )
 
 build_msi() {
-    local lang="$1" lcid="$2" locale="$3" launch="$4"
+    local lang="$1" lcid="$2" locale="$3" launch="$4" open_folder="$5"
     local resources="${BUILD_DIR}/msi-resources/${lang}"
     mkdir -p "${resources}"
     cp "${PACKAGING_DIR}/win/resources/main.wxs" "${resources}/"
-    printf '<?xml version="1.0" encoding="utf-8"?>\n<Include xmlns="http://schemas.microsoft.com/wix/2006/wi">\n  <?undef JpProductLanguage?>\n  <?define JpProductLanguage=%s ?>\n  <?define PholioLaunchText="%s" ?>\n</Include>\n' \
-        "${lcid}" "${launch}" > "${resources}/overrides.wxi"
+    printf '<?xml version="1.0" encoding="utf-8"?>\n<Include xmlns="http://schemas.microsoft.com/wix/2006/wi">\n  <?undef JpProductLanguage?>\n  <?define JpProductLanguage=%s ?>\n  <?define PholioLaunchText="%s" ?>\n  <?define PholioOpenFolderText="%s" ?>\n</Include>\n' \
+        "${lcid}" "${launch}" "${open_folder}" > "${resources}/overrides.wxi"
     if [ -f "${PACKAGING_DIR}/win/l10n/MsiInstallerStrings_${lang}.wxl" ]; then
         cp "${PACKAGING_DIR}/win/l10n/MsiInstallerStrings_${lang}.wxl" "${resources}/MsiInstallerStrings_en.wxl"
     fi
@@ -98,8 +98,8 @@ fi
 
 transforms=()
 for entry in "${LANGUAGES[@]}"; do
-    read -r lang lcid locale launch <<<"${entry}"
-    build_msi "${lang}" "${lcid}" "${locale}" "${launch}"
+    read -r lang lcid locale texts <<<"${entry}"
+    build_msi "${lang}" "${lcid}" "${locale}" "${texts%%|*}" "${texts#*|}"
     if [ "${lang}" != "en" ]; then
         log "Language transform ${lang} (${lcid})"
         "${TORCH}" -nologo -t language "${BUILD_DIR}/msi/en/${APP_NAME}-${MSI_VERSION}.msi" \

@@ -51,6 +51,15 @@ plutil -replace NSMicrophoneUsageDescription \
 plutil -replace NSAppleEventsUsageDescription \
     -string "Pholio drives Photos only to add the photos you send to it, into the album you choose." \
     "${APP_BUNDLE}/Contents/Info.plist"
+# Imag-In/pholio-roadmap#630: Pholio among the applications of "Open With" for folders and photos, and a folder dropped
+# on its Dock icon — at rank Alternate, never their default application. The Finder sends the path to the running
+# Pholio as an Apple Event (PholioFxApplication: Desktop.setOpenFileHandler).
+plutil -replace CFBundleDocumentTypes -json '[
+  {"CFBundleTypeName": "Folder", "CFBundleTypeRole": "Viewer", "LSHandlerRank": "Alternate",
+   "LSItemContentTypes": ["public.folder"]},
+  {"CFBundleTypeName": "Image", "CFBundleTypeRole": "Viewer", "LSHandlerRank": "Alternate",
+   "LSItemContentTypes": ["public.image"]}
+]' "${APP_BUNDLE}/Contents/Info.plist"
 # vtool invalidates the launcher's signature, and an arm64 executable without a valid one is killed on launch.
 codesign --force --sign - "${APP_BUNDLE}"
 
