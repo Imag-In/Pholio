@@ -60,6 +60,18 @@ plutil -replace CFBundleDocumentTypes -json '[
   {"CFBundleTypeName": "Image", "CFBundleTypeRole": "Viewer", "LSHandlerRank": "Alternate",
    "LSItemContentTypes": ["public.image"]}
 ]' "${APP_BUNDLE}/Contents/Info.plist"
+# The Finder has no "Open With" for a folder: the Services menu gets « Open in Pholio » for folders only, sent to
+# Pholio as the message openFolder (MacServicesProvider). NSRequiredContext, even empty, turns the service on by default
+# instead of leaving it unchecked in the keyboard settings. Its name follows the system's language, English or French.
+plutil -replace NSServices -json '[
+  {"NSMenuItem": {"default": "Open in Pholio"}, "NSMessage": "openFolder", "NSPortName": "Pholio",
+   "NSRequiredContext": {}, "NSSendFileTypes": ["public.folder"]}
+]' "${APP_BUNDLE}/Contents/Info.plist"
+for lang in en fr; do
+    mkdir -p "${APP_BUNDLE}/Contents/Resources/${lang}.lproj"
+done
+printf '"Open in Pholio" = "Open in Pholio";\n' > "${APP_BUNDLE}/Contents/Resources/en.lproj/ServicesMenu.strings"
+printf '"Open in Pholio" = "Ouvrir dans Pholio";\n' > "${APP_BUNDLE}/Contents/Resources/fr.lproj/ServicesMenu.strings"
 # vtool invalidates the launcher's signature, and an arm64 executable without a valid one is killed on launch.
 codesign --force --sign - "${APP_BUNDLE}"
 
