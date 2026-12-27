@@ -51,21 +51,23 @@ plutil -replace NSMicrophoneUsageDescription \
 plutil -replace NSAppleEventsUsageDescription \
     -string "Pholio drives Photos only to add the photos you send to it, into the album you choose." \
     "${APP_BUNDLE}/Contents/Info.plist"
-# Imag-In/pholio-roadmap#630: Pholio among the applications of "Open With" for folders and photos, and a folder dropped
+# Imag-In/pholio-roadmap#630: Pholio among the applications of "Open With" for folders, photos and videos, and a folder dropped
 # on its Dock icon — at rank Alternate, never their default application. The Finder sends the path to the running
 # Pholio as an Apple Event (PholioFxApplication: Desktop.setOpenFileHandler).
 plutil -replace CFBundleDocumentTypes -json '[
   {"CFBundleTypeName": "Folder", "CFBundleTypeRole": "Viewer", "LSHandlerRank": "Alternate",
    "LSItemContentTypes": ["public.folder"]},
   {"CFBundleTypeName": "Image", "CFBundleTypeRole": "Viewer", "LSHandlerRank": "Alternate",
-   "LSItemContentTypes": ["public.image"]}
+   "LSItemContentTypes": ["public.image"]},
+  {"CFBundleTypeName": "Video", "CFBundleTypeRole": "Viewer", "LSHandlerRank": "Alternate",
+   "LSItemContentTypes": ["public.movie"]}
 ]' "${APP_BUNDLE}/Contents/Info.plist"
-# The Finder has no "Open With" for a folder: the Services menu gets « Open in Pholio » for folders only, sent to
-# Pholio as the message openFolder (MacServicesProvider). NSRequiredContext, even empty, turns the service on by default
+# The Finder has no "Open With" for a folder: the Services menu gets « Open in Pholio » for folders, photos and videos,
+# sent to Pholio as the message openPaths (MacServicesProvider). NSRequiredContext, even empty, turns the service on by default
 # instead of leaving it unchecked in the keyboard settings. Its name follows the system's language, English or French.
 plutil -replace NSServices -json '[
-  {"NSMenuItem": {"default": "Open in Pholio"}, "NSMessage": "openFolder", "NSPortName": "Pholio",
-   "NSRequiredContext": {}, "NSSendFileTypes": ["public.folder"]}
+  {"NSMenuItem": {"default": "Open in Pholio"}, "NSMessage": "openPaths", "NSPortName": "Pholio",
+   "NSRequiredContext": {}, "NSSendFileTypes": ["public.folder", "public.image", "public.movie"]}
 ]' "${APP_BUNDLE}/Contents/Info.plist"
 for lang in en fr; do
     mkdir -p "${APP_BUNDLE}/Contents/Resources/${lang}.lproj"

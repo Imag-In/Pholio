@@ -98,7 +98,7 @@
     <Directory Id="TARGETDIR" Name="SourceDir"/>
 
     <!-- Pholio (Imag-In/pholio-roadmap#630): "Open in Pholio" on a folder's right click, and Pholio among the
-         applications of "Open with" for photos — never their default one: no ProgID takes an extension. The launcher
+         applications of "Open with" for photos and videos — never their default one: no ProgID takes an extension. The launcher
          gets the path as its only argument (LaunchOptions.openedPath). HKCU: the installation is per user. -->
     <DirectoryRef Id="INSTALLDIR">
       <Component Id="PholioOpenWith" Guid="*">
@@ -144,6 +144,16 @@
           <RegistryValue Name=".x3f" Type="string" Value=""/>
           <RegistryValue Name=".3fr" Type="string" Value=""/>
           <RegistryValue Name=".iiq" Type="string" Value=""/>
+          <RegistryValue Name=".mp4" Type="string" Value=""/>
+          <RegistryValue Name=".m4v" Type="string" Value=""/>
+          <RegistryValue Name=".mov" Type="string" Value=""/>
+          <RegistryValue Name=".avi" Type="string" Value=""/>
+          <RegistryValue Name=".mkv" Type="string" Value=""/>
+          <RegistryValue Name=".webm" Type="string" Value=""/>
+          <RegistryValue Name=".3gp" Type="string" Value=""/>
+          <RegistryValue Name=".mts" Type="string" Value=""/>
+          <RegistryValue Name=".m2ts" Type="string" Value=""/>
+          <RegistryValue Name=".m2t" Type="string" Value=""/>
           </RegistryKey>
         </RegistryKey>
       </Component>
