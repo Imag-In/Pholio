@@ -77,10 +77,10 @@ jobs:
           echo "version=${version}" >> "$GITHUB_OUTPUT"
           echo "Packaging Pholio ${version}"
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Set up JDK 27 with JavaFX
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: zulu
           java-version: '27'
@@ -126,7 +126,7 @@ jobs:
       # table never needs editing.
       - name: Keep as artifacts (trial)
         if: ${{ inputs.trial }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: installers-${{ matrix.label }}
           path: dist/*
